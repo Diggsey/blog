@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block page_kind %}home{% endblock %}
+
+{% block scripts %}<script type="module" src="{{ get_url(path="turtle.js", cachebust=true) }}"></script>{% endblock %}
+
+{% block home_link %}{% endblock %}
+
+{% block masthead %}<h1 class="name">{{ config.title }}</h1>{% endblock %}
+
+{% block content %}
+{{ section.content | safe }}
+{% set posts = get_section(path="posts/_index.md") %}
+<ol class="posts">
+  {% for post in posts.pages %}
+  <li>
+    <time datetime="{{ post.date }}">{{ post.date | date(format="%Y-%m-%d") }}</time>
+    <div>
+      <h2><a href="{{ post.permalink }}">{{ post.title }}</a></h2>
+      {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

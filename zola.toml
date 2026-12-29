@@ -1,0 +1,16 @@
+# The deploy workflow overrides this with the site's real GitHub Pages URL.
+base_url = "https://diggsey.github.io/blog"
+title = "Diggory Blake"
+description = "Diggory Blake's personal blog"
+author = "Diggory Blake"
+default_language = "en"
+generate_feeds = true
+
+[markdown]
+smart_punctuation = true
+bottom_footnotes = true
+lazy_async_image = true
+
+[markdown.highlighting]
+error_on_missing_language = true
+theme = "vesper"

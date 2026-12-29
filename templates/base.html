@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ config.default_language }}" data-page="{% block page_kind %}other{% endblock %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock %}">
+  <link rel="icon" type="image/svg+xml" href="{{ get_url(path="favicon.svg", cachebust=true) }}">
+  <link rel="stylesheet" href="{{ get_url(path="style.css", cachebust=true) }}">
+  <link rel="expect" href="#content" blocking="render">
+  <script src="{{ get_url(path="flight.js", cachebust=true) }}"></script>
+  <script type="module" src="{{ get_url(path="letters.js", cachebust=true) }}"></script>
+  {% block scripts %}{% endblock %}
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path="atom.xml") }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <nav>
+        {% block home_link %}<a class="home" href="{{ get_url(path="/") }}">{{ config.title }}</a>{% endblock %}
+        <a href="https://github.com/Diggsey">GitHub</a>
+        <a href="{{ get_url(path="atom.xml") }}">Feed</a>
+      </nav>
+      {% block masthead %}{% endblock %}
+    </div>
+  </header>
+  <script>
+    // Splits the title into letters before it is first painted, so that they can be typed in
+    // one by one (style.css) and knocked loose (letters.js).
+    {
+      const h1 = document.querySelector("h1");
+      const text = h1.textContent.trim();
+      const letters = document.createElement("span");
+      letters.ariaHidden = "true";
+      let n = 0;
+      for (const word of text.split(/(\s+)/)) {
+        if (!word.trim()) { letters.append(" "); n++; continue; }
+        const group = document.createElement("span");
+        group.className = "word";
+        for (const char of word) {
+          const letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = char;
+          letter.style.setProperty("--n", n++);
+          group.append(letter);
+        }
+        letters.append(group);
+      }
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      cursor.style.setProperty("--n", n);
+      letters.lastElementChild.append(cursor);
+      h1.ariaLabel = text;
+      h1.replaceChildren(letters);
+    }
+  </script>
+  <main class="wrap" id="content">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -15,6 +15,9 @@ description = "One-line summary."
 Post body.
 ```
 
+A post with images is a folder, `content/posts/YYYY-MM-DD_some-title/`, with the text in `index.md` and the
+images beside it.
+
 Add `draft = true` to keep a post unpublished. Zola also evaluates template syntax in posts, so wrap any
 literal `{{ ... }}` or `{% ... %}` (including in code blocks) in `{% raw %}` and `{% endraw %}`.
 

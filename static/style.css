@@ -136,6 +136,7 @@ article h2::before { content: "## " / ""; color: var(--accent); }
 article h3::before { content: "### " / ""; color: var(--accent); }
 
 img { max-width: 100%; height: auto; }
+article img { display: block; max-height: 36rem; margin-inline: auto; }
 
 code { font-family: var(--mono); font-size: 0.875em; }
 :not(pre) > code { padding: 0.1em 0.35em; background: var(--panel); color: var(--bright); }

@@ -22,13 +22,18 @@
 
 :root {
   color-scheme: dark;
-  --background: #101312;
-  --panel: #181d1b;
-  --border: #2c3431;
-  --text: #d5dcd8;
-  --bright: #f3f7f5;
-  --muted: #8b9892;
+  /* Neither near-black nor near-white: too much contrast makes light text glare. On the background, body text
+     has an APCA contrast of 78 (75 is the least it should have) and headings 88 (90 is the most).
+     The diagrams in posts are drawn on the background colour, so that they have no visible edge. */
+  --background: #181d1b;
+  --panel: #222826;
+  --border: #363f3b;
+  --text: #cdd4d0;
+  --bright: #dfe5e2;
+  --muted: #9ca8a2;
   --accent: #ffb224;
+  /* The accent, calm enough to sit in the middle of a sentence. */
+  --link: #e3b566;
   /* Exactly t * t * (3 - 2 * t). */
   --smoothstep: cubic-bezier(0.3333, 0, 0.6667, 1);
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
@@ -127,26 +132,29 @@ main { padding-block: 2.5rem 6rem; }
 
 /* Articles */
 
-article { max-width: 42rem; }
+article { max-width: 42rem; font-size: 1.125rem; }
+article a { color: var(--link); text-decoration-color: rgb(from var(--link) r g b / 0.5); }
 article > :first-child { margin-top: 0; }
 article h2 { margin: 2.5em 0 0.6em; font-size: 1.5rem; }
 article h3 { margin: 2em 0 0.5em; font-size: 1.2rem; }
 /* Show headings the way they are written in Markdown. */
-article h2::before { content: "## " / ""; color: var(--accent); }
-article h3::before { content: "### " / ""; color: var(--accent); }
+article h2::before { content: "## " / ""; }
+article h3::before { content: "### " / ""; }
+article :is(h2, h3)::before { color: var(--accent); opacity: 0.6; }
 
 img { max-width: 100%; height: auto; }
 article img { display: block; max-height: 36rem; margin-inline: auto; }
 
 code { font-family: var(--mono); font-size: 0.875em; }
-:not(pre) > code { padding: 0.1em 0.35em; background: var(--panel); color: var(--bright); }
+:not(pre) > code { padding: 0.1em 0.35em; background: var(--panel); }
 
 article pre {
   margin-block: 1.75rem;
   padding: 1.25rem;
   overflow-x: auto;
   border: 1px solid var(--border);
-  /* Overrides the inline background from the syntax theme. */
+  /* Override the inline colours from the syntax theme. */
+  color: var(--text) !important;
   background: var(--panel) !important;
   line-height: 1.6;
 }

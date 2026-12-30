@@ -62,9 +62,16 @@
     return { x: r.right + 14, y: r.top + r.height / 2 };
   }
 
+  /** Where the masthead is in the view of this page. */
+  function masthead() {
+    const { left, right, top, bottom } = document.querySelector(".masthead").getBoundingClientRect();
+    return { left, right, top, bottom };
+  }
+
   addEventListener("pageswap", (event) => {
     if (!event.viewTransition || !event.activation) return;
-    sessionStorage.setItem(KEY, JSON.stringify({ home: isHome(), port: port(event.activation.entry.url) }));
+    const from = { home: isHome(), port: port(event.activation.entry.url), masthead: masthead() };
+    sessionStorage.setItem(KEY, JSON.stringify(from));
   });
 
   addEventListener("pagereveal", (event) => {
@@ -106,13 +113,38 @@
     ctx.scale(devicePixelRatio, devicePixelRatio);
     ctx.lineWidth = WIDTH;
     ctx.lineJoin = "round";
-    const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-    ctx.strokeStyle = ctx.shadowColor = accent;
+    const colour = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+    const accent = colour("--accent");
+    const panel = colour("--panel");
+    const border = colour("--border");
+    ctx.strokeStyle = accent;
     const light = ctx.createRadialGradient(-10, 0, 0, -10, 0, 40);
     light.addColorStop(0, `color-mix(in srgb, ${accent} 60%, transparent)`);
     light.addColorStop(1, `color-mix(in srgb, ${accent} 0%, transparent)`);
-    ctx.shadowBlur = 10 * devicePixelRatio;
     document.body.append(canvas);
+
+    /**
+     * Carries the masthead of a page on to both sides of the screen, so that it never seems to be
+     * cut off where the page ends. `x` and `y` are where the page is on the screen. The pages are
+     * a whole screen apart in height, so neither masthead runs into the other page.
+     */
+    function extend({ left, right, top, bottom }, x, y) {
+      // Only the part in view is in the picture of the page.
+      const from = Math.max(top, 0);
+      const to = Math.min(bottom, innerHeight);
+      if (to <= from) return;
+      // Overlaps the page a little, or there would be a faint seam.
+      const sides = [[0, x + left + 2], [x + right - 2, innerWidth]];
+      for (const [a, b] of sides) {
+        if (b <= a) continue;
+        ctx.fillStyle = panel;
+        ctx.fillRect(a, y + from, b - a, to - from);
+        if (to < bottom) continue;
+        ctx.fillStyle = border;
+        ctx.fillRect(a, y + to - 1, b - a, 1);
+      }
+    }
+    const arriving = masthead();
 
     /** Lays the pipe as far as it has got after `t` seconds, with the camera where it is then. */
     function show(t, glow) {
@@ -123,6 +155,15 @@
       root.style.setProperty("--new-page", `${page.x - camera.x}px ${page.y - camera.y}px`);
 
       ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.shadowColor = "transparent";
+      ctx.globalAlpha = 1;
+      if (t < time) {
+        extend(from.masthead, -camera.x, -camera.y);
+        extend(arriving, page.x - camera.x, page.y - camera.y);
+      }
+
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 10 * devicePixelRatio;
       ctx.globalAlpha = glow;
       ctx.beginPath();
       ctx.moveTo(start.x - camera.x, start.y - camera.y);
